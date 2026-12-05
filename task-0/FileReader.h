@@ -19,7 +19,7 @@ public:
     FileReader(const string& fileName);
     ~FileReader();
     string getNextLine();
-    bool hasNextLine();
+    bool hasNex tLine();
 };
 
 #endif //TASK_0_2_FILEREADER_H
