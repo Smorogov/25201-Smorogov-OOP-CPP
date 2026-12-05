@@ -160,3 +160,4 @@ BitArray operator|(const BitArray& b1, const BitArray& b2);
 BitArray operator^(const BitArray& b1, const BitArray& b2);
 
 #endif // TASK_1_BITARRAY_H
+
