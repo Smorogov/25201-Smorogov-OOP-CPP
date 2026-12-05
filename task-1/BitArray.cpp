@@ -332,6 +332,25 @@ int BitArray::count() const {
     return res;
 }
 
+BitArray::BitAccess::BitAccess(BitArray& array, int index) :array(&array), index(index) {
+}
+
+BitArray::BitAccess& BitArray::BitAccess::operator=(bool value) {
+    array->set(index, value);
+    return *this;
+}
+BitArray::BitAccess::operator bool() const {
+    const BitArray& constArray = *array;
+    return constArray[index];
+}
+
+BitArray::BitAccess BitArray::operator[](int i) {
+    if (i < 0 || i >= length) {
+        throw out_of_range("Index out of range");
+    }
+    return BitAccess(*this, i);
+}
+
 bool BitArray::operator[](int i) const {
     if (i < 0 || i >= length) {
         throw out_of_range("Index out of range");

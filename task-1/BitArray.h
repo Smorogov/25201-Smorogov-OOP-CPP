@@ -7,6 +7,21 @@
 
 class BitArray {
 public:
+    /// Class for accessing and changing a single bit.
+    class BitAccess {
+    public:
+        /// Creates access to a bit at the given index.
+        BitAccess(BitArray& array, int index);
+        /// Sets the bit to the given value.
+        BitAccess& operator=(bool value);
+        /// Returns the current value of the bit.
+        operator bool() const;
+    private:
+        /// Pointer to the original BitArray.
+        BitArray* array;
+        /// Index of the bit.
+        int index;
+    };
     /// Creates an empty bit array.
     BitArray();
 
@@ -99,8 +114,10 @@ public:
     /// Returns the number of true bits.
     int count() const;
 
-    /// Returns the bit at index i.
-    /// @throw std::out_of_range If the index is invalid.
+    /// Returns access to a bit at the given index.
+    BitAccess operator[](int i);
+
+    /// Returns the value of a bit at the given index.
     bool operator[](int i) const;
 
     /// Returns the number of bits.
