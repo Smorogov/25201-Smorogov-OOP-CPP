@@ -1,0 +1,3 @@
+mute 10 20
+mix $2 15
+volume 80
