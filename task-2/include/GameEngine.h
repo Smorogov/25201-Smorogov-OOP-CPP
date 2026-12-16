@@ -1,15 +1,17 @@
+
 #pragma once
 
-#include "Game.h"
-#include "ConsoleView.h"
-#include "UniverseSaver.h"
+#include "CellBoard.h"
+#include "Universe.h"
 #include <string>
+#include <vector>
 #include <ostream>
 #include <istream>
 
 using std::istream;
 using std::string;
 using std::ostream;
+using std::vector;
 
 class GameEngine {
 public:
@@ -20,10 +22,25 @@ public:
 
     void tick(int iterations);
     void print(ostream& output) const;
-
     void dump(const string& filename) const;
+
+    void setCell(int x, int y, Cell::State newState);
+
+    const CellBoard& getBoard() const;
+    int getGeneration() const;
+
 private:
-    Game game;
-    ConsoleView view;
-    UniverseSaver saver;
+    CellBoard board;
+
+    vector<int> birthRules;
+    vector<int> survivalRules;
+
+    int generation;
+    string name;
+
+    int offsetX;
+    int offsetY;
+
+    bool containsRule(const vector<int>& rules,
+                      int count) const;
 };
