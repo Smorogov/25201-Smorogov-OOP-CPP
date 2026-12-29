@@ -1,0 +1,11 @@
+cmake-build-*/
+build/
+.idea/
+*.wav
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
