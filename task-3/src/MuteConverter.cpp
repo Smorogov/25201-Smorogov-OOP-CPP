@@ -1,22 +1,31 @@
 #include "MuteConverter.h"
+#include "Exceptions.h"
+
+#include <cstdint>
+#include <vector>
 #include <utility>
 
-MuteConverter::MuteConverter(unique_ptr<AudioStream> input,
-    uint64_t startSample,
-    uint64_t endSample)
-    : Converter(std::move(input)),
-      startSample(startSample),
-      endSample(endSample),
-      currentSample(0) {
-}
+using std::int16_t;
+using std::uint64_t;
+using std::vector;
 
-bool MuteConverter::readSample(int16_t& sample) {
-    if (!input->readSample(sample)) {
-        return false;
+AudioStream MuteConverter::handle(
+    const AudioStream& stream,
+    const ConverterParameters& parameters
+) const {
+    const MuteParameters* muteParameters =
+        dynamic_cast<const MuteParameters*>(&parameters);
+    if (muteParameters == nullptr) {
+        throw ConverterException("MuteConverter received incompatible parameters");
     }
-    if (currentSample >= startSample && currentSample < endSample) {
-        sample = 0;
+
+    vector<int16_t> result = stream.samples();
+    const uint64_t startSample = muteParameters->startSample();
+    const uint64_t endSample = muteParameters->endSample();
+
+    for (uint64_t i = startSample; i < endSample && i < result.size(); ++i) {
+        result[static_cast<vector<int16_t>::size_type>(i)] = 0;
     }
-    ++currentSample;
-    return true;
+
+    return AudioStream(std::move(result));
 }

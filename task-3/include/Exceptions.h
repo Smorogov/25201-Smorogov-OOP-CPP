@@ -3,6 +3,9 @@
 #include <stdexcept>
 #include <string>
 
+using std::runtime_error;
+using std::string;
+
 enum ExitCode {
     COMMAND_LINE_ERROR = 1,
     FILE_ERROR = 2,
@@ -11,10 +14,10 @@ enum ExitCode {
     CONVERTER_ERROR = 5
 };
 
-class AppException : public std::runtime_error {
+class AppException : public runtime_error {
 public:
-    AppException(const std::string& message, int exitCode)
-        : std::runtime_error(message), exitCode(exitCode) {}
+    AppException(const string& message, int exitCode)
+        : runtime_error(message), exitCode(exitCode) {}
 
     int getExitCode() const {
         return exitCode;
@@ -26,31 +29,31 @@ private:
 
 class CommandLineException : public AppException {
 public:
-    explicit CommandLineException(const std::string& message)
+    explicit CommandLineException(const string& message)
         : AppException(message, COMMAND_LINE_ERROR) {}
 };
 
 class FileException : public AppException {
 public:
-    explicit FileException(const std::string& message)
+    explicit FileException(const string& message)
         : AppException(message, FILE_ERROR) {}
 };
 
 class WavFormatException : public AppException {
 public:
-    explicit WavFormatException(const std::string& message)
+    explicit WavFormatException(const string& message)
         : AppException(message, WAV_FORMAT_ERROR) {}
 };
 
 class ConfigException : public AppException {
 public:
-    explicit ConfigException(const std::string& message)
+    explicit ConfigException(const string& message)
         : AppException(message, CONFIG_ERROR) {}
 };
 
 class ConverterException : public AppException {
 public:
-    explicit ConverterException(const std::string& message)
+    explicit ConverterException(const string& message)
         : AppException(message, CONVERTER_ERROR) {}
 };
 

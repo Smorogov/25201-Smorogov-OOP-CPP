@@ -10,7 +10,6 @@ add_executable(sound_processor
     src/main.cpp
     src/WavReader.cpp
     src/WavWriter.cpp
-    src/Converter.cpp
     src/MuteConverter.cpp
     src/MixConverter.cpp
     src/VolumeConverter.cpp

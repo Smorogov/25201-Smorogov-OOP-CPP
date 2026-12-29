@@ -1,22 +1,25 @@
 #include "SoundProcessor.h"
+
 #include "ConfigParser.h"
 #include "Exceptions.h"
 #include "WavReader.h"
 #include "WavWriter.h"
 
+#include <cstddef>
 #include <iostream>
 #include <limits>
-#include <ostream>
 #include <memory>
-#include <cstdint>
+#include <ostream>
+#include <string>
+#include <utility>
+#include <vector>
 
-using std::ostream;
+using std::size_t;
+using std::string;
 using std::unique_ptr;
 using std::vector;
 using std::numeric_limits;
-using std::size_t;
-using std::string;
-using std::int16_t;
+using std::ostream;
 
 void SoundProcessor::printHelp(ostream& output) const {
     output << "Usage: sound_processor -h\n";
@@ -28,15 +31,18 @@ void SoundProcessor::printHelp(ostream& output) const {
 void SoundProcessor::run(
     const string& configFilename,
     const string& outputFilename,
-    const vector<string>& inputFilenames) const {
+    const vector<string>& inputFilenames
+) const {
     if (inputFilenames.empty()) {
         throw CommandLineException("At least one input file is required");
     }
+
     ConfigParser configParser;
-    vector<ConverterCommand> commands = configParser.parse(configFilename);
-    unique_ptr<AudioStream> currentStream(
-        new WavReader(inputFilenames[0])
-    );
+    const vector<ConverterCommand> commands = configParser.parse(configFilename);
+
+    WavReader mainReader(inputFilenames[0]);
+    AudioStream currentStream = mainReader.readAll();
+
     for (const ConverterCommand& command : commands) {
         vector<string> converterArguments;
         unique_ptr<AudioStream> additionalInput;
@@ -48,22 +54,29 @@ void SoundProcessor::run(
             }
 
             if (additionalInput) {
-                throw ConfigException("Only one additional input is supported at line " + std::to_string(command.lineNumber));
+                throw ConfigException(
+                    "Only one additional input is supported at line " +
+                    std::to_string(command.lineNumber)
+                );
             }
 
             if (argument.size() < 2) {
-                throw ConfigException("Invalid input reference at line " + std::to_string(command.lineNumber));
+                throw ConfigException(
+                    "Invalid input reference at line " +
+                    std::to_string(command.lineNumber)
+                );
             }
 
             size_t inputNumber = 0;
-
             for (size_t i = 1; i < argument.size(); ++i) {
                 if (argument[i] < '0' || argument[i] > '9') {
-                    throw ConfigException("Invalid input reference at line " + std::to_string(command.lineNumber));
+                    throw ConfigException(
+                        "Invalid input reference at line " +
+                        std::to_string(command.lineNumber)
+                    );
                 }
 
-                size_t digit = static_cast<size_t>(argument[i] - '0');
-
+                const size_t digit = static_cast<size_t>(argument[i] - '0');
                 if (inputNumber > (numeric_limits<size_t>::max() - digit) / 10) {
                     throw ConfigException("Input reference is too large");
                 }
@@ -72,28 +85,26 @@ void SoundProcessor::run(
             }
 
             if (inputNumber == 0 || inputNumber > inputFilenames.size()) {
-                throw ConfigException("Input file reference is out of range at line " + std::to_string(command.lineNumber));
+                throw ConfigException(
+                    "Input file reference is out of range at line " +
+                    std::to_string(command.lineNumber)
+                );
             }
 
-            additionalInput.reset(
-                new WavReader(inputFilenames[inputNumber - 1])
-            );
+            WavReader additionalReader(inputFilenames[inputNumber - 1]);
+            additionalInput.reset(new AudioStream(additionalReader.readAll()));
         }
 
-        currentStream = converterRegistry.create(
+        ConverterTask task = converterRegistry.create(
             command.name,
             converterArguments,
-            std::move(currentStream),
-            std::move(additionalInput)
+            additionalInput.get()
         );
+
+        currentStream = task.converter->handle(currentStream, *task.parameters);
     }
+
     WavWriter outputWriter(outputFilename);
-
-    int16_t sample;
-
-    while (currentStream->readSample(sample)) {
-        outputWriter.writeSample(sample);
-    }
-
+    outputWriter.writeStream(currentStream);
     outputWriter.finish();
 }

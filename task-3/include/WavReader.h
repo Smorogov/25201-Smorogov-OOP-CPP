@@ -6,20 +6,21 @@
 #include <fstream>
 #include <string>
 
-using std::uint32_t;
-using std::int16_t;
 using std::ifstream;
+using std::int16_t;
 using std::string;
+using std::uint32_t;
 
-class WavReader : public AudioStream {
+class WavReader {
 public:
     explicit WavReader(const string& filename);
 
-    bool readSample(int16_t& sample) override; // переопределение виртуальной функции в этом классе 
+    AudioStream readAll();
 
 private:
-    ifstream inputFile;
-    uint32_t remainingDataBytes;
+    ifstream inputFile_;
+    uint32_t remainingDataBytes_;
 
     void readHeader();
+    bool readSample(int16_t& sample);
 };

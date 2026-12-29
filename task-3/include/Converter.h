@@ -1,16 +1,14 @@
 #pragma once
 
 #include "AudioStream.h"
-#include <memory>
+#include "ConverterParameters.h"
 
-using std::unique_ptr;
-
-class Converter : public AudioStream {
+class Converter {
 public:
-    virtual ~Converter() {}
+    virtual ~Converter() = default;
 
-protected:
-    Converter(unique_ptr<AudioStream> input);
-
-    unique_ptr<AudioStream> input;
+    virtual AudioStream handle(
+        const AudioStream& stream,
+        const ConverterParameters& parameters
+    ) const = 0;
 };

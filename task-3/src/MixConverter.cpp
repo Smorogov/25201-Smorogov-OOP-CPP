@@ -1,33 +1,47 @@
 #include "MixConverter.h"
+#include "Exceptions.h"
 
+#include <cstdint>
+#include <vector>
 #include <utility>
 
+using std::int16_t;
 using std::int32_t;
+using std::uint64_t;
+using std::vector;
 
-MixConverter::MixConverter(unique_ptr<AudioStream> input,
-    unique_ptr<AudioStream> additionalInput,
-    uint64_t insertSample)
-    : Converter(std::move(input)),
-      additionalInput(std::move(additionalInput)),
-      insertSample(insertSample),
-      currentSample(0),
-      additionalEnded(false) {
-}
+AudioStream MixConverter::handle(
+    const AudioStream& stream,
+    const ConverterParameters& parameters
+) const {
+    const MixParameters* mixParameters =
+        dynamic_cast<const MixParameters*>(&parameters);
 
-bool MixConverter::readSample(int16_t& sample) {
-    if (!input->readSample(sample)) {
-        return false;
+    if (mixParameters == nullptr) {
+        throw ConverterException("MixConverter received incorrect parameters.");
     }
-    if (currentSample >= insertSample && !additionalEnded) {
-        int16_t additionalSample;
-        if (additionalInput->readSample(additionalSample)) {
-            int32_t mixedValue = static_cast<int32_t>(sample) + additionalSample;
-            sample = static_cast<int16_t>(mixedValue / 2);
-        } else {
-            additionalEnded = true;
+
+    vector<int16_t> result = stream.samples();
+    const vector<int16_t>& additionalSamples =
+        mixParameters->additionalInput().samples();
+    const uint64_t insertSample = mixParameters->insertSample();
+
+    if (insertSample < result.size()) {
+        uint64_t mainIndex = insertSample;
+        std::size_t additionalIndex = 0;
+
+        while (mainIndex < result.size() && additionalIndex < additionalSamples.size()) {
+            const int32_t mixedValue =
+                static_cast<int32_t>(result[static_cast<std::size_t>(mainIndex)]) +
+                static_cast<int32_t>(additionalSamples[additionalIndex]);
+
+            result[static_cast<std::size_t>(mainIndex)] =
+                static_cast<int16_t>(mixedValue / 2);
+
+            ++mainIndex;
+            ++additionalIndex;
         }
     }
-    ++currentSample;
-    return true;
-}
 
+    return AudioStream(std::move(result));
+}

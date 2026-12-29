@@ -1,13 +1,14 @@
-
 #pragma once
+
+#include "AudioStream.h"
 
 #include <cstdint>
 #include <fstream>
 #include <string>
 
+using std::int16_t;
 using std::ofstream;
 using std::string;
-using std::int16_t;
 using std::uint32_t;
 
 class WavWriter {
@@ -17,13 +18,14 @@ public:
     WavWriter(const WavWriter&) = delete;
     WavWriter& operator=(const WavWriter&) = delete;
 
-    void writeSample(int16_t sample);
+    void writeStream(const AudioStream& stream);
+    void writeSample(const int16_t sample);
     void finish();
 
 private:
-    ofstream outputFile;
-    uint32_t dataSize;
-    bool finished;
+    ofstream outputFile_;
+    uint32_t dataSize_;
+    bool finished_;
 
-    void writeHeader(uint32_t audioDataSize);
+    void writeHeader(const uint32_t audioDataSize);
 };
