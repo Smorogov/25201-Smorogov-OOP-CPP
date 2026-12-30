@@ -3,6 +3,8 @@
 
 #include "CellBoard.h"
 #include "Universe.h"
+#include "Operations.h"
+
 #include <string>
 #include <vector>
 #include <ostream>
@@ -13,16 +15,16 @@ using std::string;
 using std::ostream;
 using std::vector;
 
-class GameEngine {
+class GameEngine : public Operations {
 public:
     GameEngine(const Universe& universe);
 
     void online(istream& input, ostream& output);
     void offline(int iterations, const string& filename);
 
-    void tick(int iterations);
+    void tick(int iterations) override;
     void print(ostream& output) const;
-    void dump(const string& filename) const;
+    void dump(const string& filename) const override;
 
     void setCell(int x, int y, Cell::State newState);
 

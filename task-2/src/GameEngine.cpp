@@ -177,27 +177,25 @@ void GameEngine::offline(int iterations,
 
 void GameEngine::online(istream& input, ostream& output) {
     print(output);
-
     string line;
-
     while (true) {
         output << "\n> ";
-
         if (!getline(input, line)) {
             break;
         }
-
         try {
             unique_ptr<Command> command = createCommand(line);
-
             if (!command) {
                 continue;
             }
-
-            if (!command->execute(*this, output)) {
+            CommandResult result = command->execute(*this);
+            output << result.message;
+            if (result.action == CommandAction::ShowBoard) {
+                print(output);
+            }
+            if (result.action == CommandAction::Exit) {
                 break;
             }
-
         } catch (const exception& error) {
             output << "Error: " << error.what() << "\n";
         }

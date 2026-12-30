@@ -24,6 +24,7 @@ add_library(lifeCore
         include/Universe.h
         include/UniverseLoader.h
         include/GameEngine.h
+        include/Operations.h
         include/Command.h
         include/Commands.h
 
@@ -34,7 +35,6 @@ add_library(lifeCore
         src/GameEngine.cpp
         src/Commands.cpp
 )
-
 target_include_directories(lifeCore PUBLIC include)
 
 add_executable(Lab3 main.cpp)

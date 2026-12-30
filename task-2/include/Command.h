@@ -1,15 +1,31 @@
 #pragma once
 
-#include <ostream>
+#include <string>
+using std::string;
+class Operations;
 
-using std::ostream;
+enum class CommandAction {
+    Continue,
+    ShowBoard,
+    Exit
+};
 
-class GameEngine;
+struct CommandResult {
+    CommandAction action;
+    string message;
+
+    CommandResult(
+        CommandAction action,
+        const string& message = ""
+    )
+        : action(action), message(message) {}
+};
 
 class Command {
 public:
     virtual ~Command() = default;
 
-    virtual bool execute(GameEngine& engine,
-                         ostream& output) const = 0;
+    virtual CommandResult execute(
+        Operations& operations
+    ) const = 0;
 };
